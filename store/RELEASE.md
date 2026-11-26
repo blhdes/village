@@ -71,7 +71,7 @@
 - ✅ Release build compiles (Xcode 27.2, generic iOS, unsigned)
 - 👉 Third-party content: basis for the rights answer (Risks 1)
 - ⏳ Privacy policy and a way to contact you inside the app (guidelines 5.1.1 and 1.5): Settings → About links to the privacy and support pages (2026-11-02, in the code, waiting for your iPhone test)
-- ⏳ App finished (you). The plan for the rest of 1.0 is in the vault (`Projects/village-swift/village-swift.md`, Next steps)
+- ⏳ App finished (you). The plan for the rest of 1.0 is in the vault (`Projects/Ville/Swift/village-swift.md`, Next steps)
 
 ## 3. Product page
 

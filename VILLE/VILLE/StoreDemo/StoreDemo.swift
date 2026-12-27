@@ -30,18 +30,20 @@ enum StoreShot: String, CaseIterable {
     case translation = "5-translation"
     case people = "6-people"
     case settings = "7-settings"
+    /// Not a screenshot: the reels of a promo video (`StoreDemoPromo`).
+    case promo = "8-promo"
 
     var appearance: Appearance {
         switch self {
-        case .reel, .spoiler, .fin, .settings: .dark
+        case .reel, .spoiler, .fin, .settings, .promo: .dark
         case .words, .translation, .people: .light
         }
     }
 
-    /// The film of the first reel.
+    /// The film of the first reel. A promo video has an order of its own.
     var firstFilm: DemoFilm {
         switch self {
-        case .reel, .fin: .nosferatu
+        case .reel, .fin, .promo: .nosferatu
         case .words: .caligari
         case .spoiler: .lastLaugh
         case .translation: .moon
@@ -57,13 +59,22 @@ enum StoreShot: String, CaseIterable {
     /// show that. Off in Settings: "Text only, if you like".
     var showsBackdrops: Bool {
         switch self {
-        case .reel, .spoiler: true
+        case .reel, .spoiler, .promo: true
         case .words, .fin, .translation, .people, .settings: false
         }
     }
 
     /// "Text only, if you like": Settings with Posters off too.
-    var showsPosters: Bool { self != .settings }
+    var showsPosters: Bool {
+        switch self {
+        case .settings: false
+        case .promo: StoreDemoPromo.showsPosters
+        case .reel, .words, .spoiler, .fin, .translation, .people: true
+        }
+    }
+
+    /// Real films, with their art from TMDB, instead of the bundled frames.
+    var fetchesArt: Bool { self == .promo }
 }
 
 struct StoreDemo {
@@ -115,7 +126,11 @@ struct StoreDemo {
                 for: Review.self, FollowedUser.self,
                 configurations: ModelConfiguration(isStoredInMemoryOnly: true)
             )
-            content.insert(into: container.mainContext, for: shot)
+            if shot == .promo {
+                StoreDemoPromo.insert(into: container.mainContext)
+            } else {
+                content.insert(into: container.mainContext, for: shot)
+            }
             try container.mainContext.save()
             return container
         } catch {
@@ -126,6 +141,7 @@ struct StoreDemo {
     /// The reels in a fixed order, the shot's film first, instead of
     /// `ReelSampler`'s chance.
     func arrange(_ candidates: [ReelCandidate], count: Int) -> [ReelCandidate] {
+        if shot == .promo { return StoreDemoPromo.arrange(candidates, count: count) }
         let order = [shot.firstFilm] + DemoFilm.allCases.filter { $0 != shot.firstFilm }
         let ids = order.map(StoreDemoContent.reviewID)
         let rank = { (candidate: ReelCandidate) in ids.firstIndex(of: candidate.id) ?? ids.count }
@@ -137,6 +153,7 @@ struct StoreDemo {
     /// Translation would give it, since a test run can't wait for Apple's
     /// language downloads.
     func showTranslation(in translator: ReviewTranslator) {
+        guard shot != .promo else { return }
         let moon = content.moon
         translator.preload(moon.translation, for: StoreDemoContent.reviewID(.moon), html: moon.html)
     }

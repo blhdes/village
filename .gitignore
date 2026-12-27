@@ -45,3 +45,8 @@ store/screenshots/final/
 
 # asc CLI reports (upload failures, resumable)
 .asc/
+
+# Promo videos: other people's reviews, and the takes from the iPhone
+store/promo/*.txt
+store/promo/*.json
+store/promo/out/

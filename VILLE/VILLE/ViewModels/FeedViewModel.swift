@@ -83,8 +83,12 @@ final class FeedViewModel {
     /// when the new reviews are really in.
     func refreshAll() async {
         #if DEBUG
-        // Store screenshots: fictional members, no feeds to fetch.
-        guard StoreDemo.current == nil else { return }
+        // Store screenshots: no feeds to fetch. Only a promo video, with
+        // real films, asks TMDB for its art.
+        if let demo = StoreDemo.current {
+            if demo.shot.fetchesArt { loadMissingArt() }
+            return
+        }
         #endif
         if let running = refreshTask {
             await running.value

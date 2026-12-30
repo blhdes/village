@@ -116,7 +116,10 @@ struct BookmarksView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("\(Text(review.filmTitle).fontWeight(.semibold))\(yearText(review))")
                     .font(.system(.body, design: .serif))
+                    // As in `ReviewHeader`: a long title never cuts the year.
                     .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .truncationMode(.middle)
                 // "Review by" in italic, the author upright, as in the header.
                 Text("\(Text("Review by").italic().foregroundStyle(Color.primary.opacity(0.8))) \(Text(review.authorName))")
                     .font(.system(.subheadline, design: .serif))

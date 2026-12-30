@@ -68,7 +68,12 @@ struct ReviewHeader: View {
     @ViewBuilder
     private var title: some View {
         let text = Text("\(Text(review.filmTitle).font(.system(.title, design: .serif, weight: .bold)))\(yearText)")
+            // The year ends the line, so it was the first thing a long title
+            // cut off. Now the title shrinks a little to fit, and one too long
+            // even for that loses its middle, never the year.
             .lineLimit(3)
+            .minimumScaleFactor(0.8)
+            .truncationMode(.middle)
 
         if let searchURL = review.filmSearchURL {
             Button {

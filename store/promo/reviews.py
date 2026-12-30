@@ -4,7 +4,9 @@
     store/promo/reviews.py issue-1.txt > issue-1.json
 
 The list has one review per line, in the order of the video: the username and
-the review's id (the number in its RSS guid). One feed at a time, only those.
+the review's id (the number in its RSS guid). A third word, «saved», makes it a
+bookmark from the start, the first of them the newest. One feed at a time, only
+those.
 Both files stay out of git: the reviews belong to their authors.
 """
 
@@ -67,7 +69,7 @@ with open(sys.argv[1], encoding="utf-8") as chosen:
     for line in chosen:
         if not line.strip() or line.startswith("#"):
             continue
-        username, review_id = line.split()[:2]
-        reviews.append(read(username, review_id))
+        username, review_id, *saved = line.split()
+        reviews.append(read(username, review_id) | {"isSaved": "saved" in saved})
         time.sleep(1.5)
 print(json.dumps(reviews, ensure_ascii=False, indent=2))

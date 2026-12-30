@@ -35,7 +35,8 @@ enum StoreShot: String, CaseIterable {
 
     var appearance: Appearance {
         switch self {
-        case .reel, .spoiler, .fin, .settings, .promo: .dark
+        case .reel, .spoiler, .fin, .settings: .dark
+        case .promo: StoreDemoPromo.appearance
         case .words, .translation, .people: .light
         }
     }
@@ -59,7 +60,8 @@ enum StoreShot: String, CaseIterable {
     /// show that. Off in Settings: "Text only, if you like".
     var showsBackdrops: Bool {
         switch self {
-        case .reel, .spoiler, .promo: true
+        case .reel, .spoiler: true
+        case .promo: StoreDemoPromo.showsBackdrops
         case .words, .fin, .translation, .people, .settings: false
         }
     }

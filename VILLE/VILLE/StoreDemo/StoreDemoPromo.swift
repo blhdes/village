@@ -30,6 +30,8 @@ private struct PromoReview: Decodable {
     let isRewatch: Bool
     let containsSpoilers: Bool
     let reviewHTML: String
+    /// Already in Bookmarks when the video starts. Missing in older lists.
+    let isSaved: Bool?
 
     var parsed: ParsedReview {
         ParsedReview(
@@ -58,6 +60,12 @@ enum StoreDemoPromo {
     /// Posters off with PROMO_POSTERS=0: each video is recorded both ways.
     static var showsPosters: Bool { environment["PROMO_POSTERS"] != "0" }
 
+    /// Backdrops off with PROMO_BACKDROPS=0, as VILLE comes by default.
+    static var showsBackdrops: Bool { environment["PROMO_BACKDROPS"] != "0" }
+
+    /// Dark unless PROMO_APPEARANCE=light.
+    static var appearance: Appearance { environment["PROMO_APPEARANCE"] == "light" ? .light : .dark }
+
     /// In the order of the video. Stops at once if they're missing: a video
     /// of an empty feed is no use.
     private static let reviews: [PromoReview] = {
@@ -76,8 +84,14 @@ enum StoreDemoPromo {
     /// Saves the reviews and their authors. Art isn't settled: it comes
     /// from TMDB, as on any reader's iPhone.
     static func insert(into context: ModelContext) {
-        for review in reviews {
-            context.insert(Review(from: review.parsed))
+        for (index, review) in reviews.enumerated() {
+            let saved = Review(from: review.parsed)
+            // An hour apart, in the list's order: the ones the video
+            // bookmarks go on top.
+            if review.isSaved == true {
+                saved.bookmarkedAt = Date.now.addingTimeInterval(-3600 * Double(index + 1))
+            }
+            context.insert(saved)
         }
         let names = Dictionary(reviews.map { ($0.username, $0.authorName) }, uniquingKeysWith: { first, _ in first })
         for (username, name) in names {

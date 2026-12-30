@@ -9,6 +9,15 @@
 # the usual one). XL by default: from XXL on, the app breaks the buttons into two
 # rows.
 #
+# BROWSE=1 also scrolls the list, and the page of the film it opens.
+#
+# LOOK=light records in light mode, BACKDROPS=0 without the films' stills.
+#
+# The «bookmarks» take saves reviews and finds them again in People. SAVES says
+# what to do on each reel after the first (1 saves it, 0 passes it by), REOPEN
+# which film to open at the end:
+#   TAKES=bookmarks SAVES=1101 REOPEN=Whalefall store/promo/record-device-test.sh issue-2 --go
+#
 # The «store» take opens the app's page in the iPhone's App Store and takes its
 # picture. It taps nothing there.
 #
@@ -90,6 +99,7 @@ for each in ${TAKES:-posters-1 posters-0 store}; do
   take="$work/$each"
   posters="${each#posters-}" test="testReels"
   if [ "$each" = store ]; then test="testStorePage"; fi
+  if [ "$each" = bookmarks ]; then test="testBookmarks" posters=1; fi
   rm -rf "$take" "$take.xcresult"
   mkdir -p "$take"
   # Xcode only keeps the recording of what fails, unless the run says so.
@@ -107,6 +117,8 @@ for t in targets:
     t["PreferredScreenCaptureFormat"] = "screenRecording"
     t.setdefault("EnvironmentVariables", {}).update(
         PROMO_REVIEWS=json.dumps(json.load(open(reviews)), ensure_ascii=False), PROMO_COUNT=count, PROMO_POSTERS=posters, PROMO_TEXT=os.environ.get("TEXT", "XL"),
+        PROMO_APPEARANCE=os.environ.get("LOOK", "dark"), PROMO_BACKDROPS=os.environ.get("BACKDROPS", "1"),
+        PROMO_SAVES=os.environ.get("SAVES", "1101"), PROMO_REOPEN=os.environ.get("REOPEN", ""), PROMO_BROWSE=os.environ.get("BROWSE", "0"),
         PROMO_STORE="https://apps.apple.com/app/id6829207754")
 plistlib.dump(plan, open(target, "wb"))
 PY
